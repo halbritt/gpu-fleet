@@ -72,6 +72,13 @@ WHERE alive
   AND (lease_id IS NULL OR now() >= lease_expires)
   AND (%(latency_class)s::text IS NULL OR latency_class = %(latency_class)s::text)
   AND (%(model)s::text IS NULL OR served_model = %(model)s::text)
+  -- Chat fan-out treats any HTTP URL as a completion server. Embedding
+  -- endpoints are eligible only for a caller asking for their exact model.
+  AND (%(model)s::text IS NOT NULL OR NOT EXISTS (
+       SELECT 1 FROM fleet_nodes fn
+       WHERE (fn.node, fn.slot_id, fn.endpoint_url)
+           = (gpu_slots.node, gpu_slots.slot_id, gpu_slots.endpoint_url)
+         AND fn.probe_model = 'embeddings'))
   -- RFC 0005 request-aware headroom (BC1). kv_bytes is the DEFINED inline expression
   -- CEIL(kv_mib_per_1k_tokens * max_context / 1000)::int — no dangling symbol.
   AND COALESCE(({fresh}), vram_free_mib)

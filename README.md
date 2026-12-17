@@ -19,6 +19,13 @@ single point of failure.
   so its diagnostic request cannot queue behind real work on a single-slot
   server and falsely fence the holder. Decode verification resumes on the first
   unleased tick.
+- For a pull-driven embedding server, declare the HTTP base ending in `/v1`
+  and set `probe_model='embeddings'`. The puller posts a short input to
+  `/embeddings` when idle and verifies the model and a finite, nonzero vector.
+  The picker requires an explicit model for these slots to keep them out of
+  chat fan-out. Deploy the updated picker and restart the puller before
+  applying migration 020. The peecee service uses the LAN directly.
+  Windows GPU telemetry follows the existing peecee polling configuration.
 - **Addressing is by capability** (`served_model`, `vram_free_mib`,
   `latency_class`, `nvlink_domain`), never by host identity. NVLink pairs share
   an `nvlink_domain` tag and act as one larger tensor-parallel slot.

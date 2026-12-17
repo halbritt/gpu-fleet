@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import shlex
 import socket
@@ -444,6 +445,26 @@ def decode_probe(endpoint: str, model: str, timeout: float) -> tuple[bool, int |
         return False, None, f"probe: {exc}"
     ms = int((time.monotonic() - t0) * 1000)
     return bool(d.get("choices")), ms, None
+
+
+def embedding_probe(endpoint: str, model: str, timeout: float) -> tuple[bool, int | None, str | None]:
+    """Verify one real vector from the declared model without issuing a chat request."""
+    req = urllib.request.Request(
+        endpoint.rstrip("/") + "/embeddings",
+        data=json.dumps({"model": model, "input": "ping"}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    start = time.monotonic()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            response = json.load(r)
+        vector = response["data"][0]["embedding"]
+        if (response["model"] != model or not isinstance(vector, list)
+                or not any(vector) or not all(math.isfinite(x) for x in vector)):
+            return False, None, "embedding probe: invalid model or vector"
+    except (OSError, ValueError, KeyError, IndexError, TypeError, OverflowError) as exc:
+        return False, None, f"embedding probe: {exc}"
+    return True, int((time.monotonic() - start) * 1000), None
 
 
 def ollama_resident(endpoint: str, model: str, timeout: float) -> bool:

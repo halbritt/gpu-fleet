@@ -27,6 +27,7 @@ from heartbeat import (
     absent_capacity_fields,
     capacity_telemetry,
     decode_probe,
+    embedding_probe,
     discover_served_model,
     gpu_stats,
     ollama_ondemand_liveness,
@@ -112,6 +113,9 @@ def probe_node(n: dict) -> dict:
         alive = gpu_err is None and stats.get("gpu_model") is not None
         probe_ms = None
         probe_err = "lease active: decode probe suppressed" if alive else None
+    elif n["probe_model"] == "embeddings":
+        served = n["served_model"]
+        alive, probe_ms, probe_err = embedding_probe(n["endpoint_url"], served, PROBE_TIMEOUT)
     elif (n["probe_model"] or n["served_model"]) == "ollama-ondemand":
         # Load-aware liveness for the on-demand ollama MoE that shares its card
         # with marker. Evaluated BEFORE the decode path so the heartbeat never

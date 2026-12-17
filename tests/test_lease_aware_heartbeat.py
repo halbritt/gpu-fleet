@@ -98,3 +98,20 @@ def test_unleased_slot_still_requires_decode_probe(monkeypatch):
     assert row["loaded_model"] is None
     assert row["probe_verified"] is True
     assert row["note"] == "probe: timed out"
+
+
+def test_embedding_probe_only_when_unleased(monkeypatch):
+    monkeypatch.setattr(ha, "gpu_stats", _gpu_stats)
+    calls = []
+
+    def embed(*args):
+        calls.append(args)
+        return True, 7, None
+
+    monkeypatch.setattr(ha, "embedding_probe", embed)
+    node = dict(NODE, probe_model="embeddings")
+    assert not ha.probe_node(node)["probe_verified"]
+    assert not calls
+    row = ha.probe_node(dict(node, lease_active=False))
+    assert row["alive"] and row["probe_ms"] == 7
+    assert calls == [(node["endpoint_url"], node["served_model"], ha.PROBE_TIMEOUT)]
