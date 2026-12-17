@@ -26,6 +26,11 @@ single point of failure.
   chat fan-out. Deploy the updated picker and restart the puller before
   applying migration 020. The peecee service uses the LAN directly.
   Windows GPU telemetry follows the existing peecee polling configuration.
+- A pull-driven reranker uses `probe_model='rerank'` and the same exact-model
+  routing rule. The idle probe posts two documents to `/v1/rerank` and checks
+  the returned model, document order and finite relevance scores. The puller
+  skips scoring during a consumer lease. Deploy the updated picker and restart
+  the puller before applying migration 021 for peecee slot 3.
 - **Addressing is by capability** (`served_model`, `vram_free_mib`,
   `latency_class`, `nvlink_domain`), never by host identity. NVLink pairs share
   an `nvlink_domain` tag and act as one larger tensor-parallel slot.

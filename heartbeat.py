@@ -467,6 +467,28 @@ def embedding_probe(endpoint: str, model: str, timeout: float) -> tuple[bool, in
     return True, int((time.monotonic() - start) * 1000), None
 
 
+def rerank_probe(endpoint: str, model: str, timeout: float) -> tuple[bool, int | None, str | None]:
+    """Verify model identity and ordering. llama.cpp echoes a supplied model, so omit it."""
+    req = urllib.request.Request(
+        endpoint.rstrip("/") + "/rerank",
+        data=json.dumps({"query": "What is the capital of France?",
+                         "documents": ["Bees make honey.", "Paris is the capital of France."]}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    start = time.monotonic()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            response = json.load(r)
+        best, other = response["results"]
+        high, low = best["relevance_score"], other["relevance_score"]
+        if (response["model"] != model or (best["index"], other["index"]) != (1, 0)
+                or not (math.isfinite(high) and math.isfinite(low) and high > low)):
+            return False, None, "rerank probe: unexpected model, order or scores"
+    except (OSError, ValueError, KeyError, IndexError, TypeError, OverflowError) as exc:
+        return False, None, f"rerank probe: {exc}"
+    return True, int((time.monotonic() - start) * 1000), None
+
+
 def ollama_resident(endpoint: str, model: str, timeout: float) -> bool:
     """Is `model` currently loaded in ollama's VRAM? (GET <base sans /v1>/api/ps).
 

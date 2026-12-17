@@ -1,5 +1,7 @@
 """A heartbeat must not contend with the workload holding a slot lease."""
 
+import pytest
+
 import heartbeat_all as ha
 
 
@@ -100,16 +102,17 @@ def test_unleased_slot_still_requires_decode_probe(monkeypatch):
     assert row["note"] == "probe: timed out"
 
 
-def test_embedding_probe_only_when_unleased(monkeypatch):
+@pytest.mark.parametrize("mode, name", [("embeddings", "embedding_probe"), ("rerank", "rerank_probe")])
+def test_retrieval_probe_only_when_unleased(monkeypatch, mode, name):
     monkeypatch.setattr(ha, "gpu_stats", _gpu_stats)
     calls = []
 
-    def embed(*args):
+    def probe(*args):
         calls.append(args)
         return True, 7, None
 
-    monkeypatch.setattr(ha, "embedding_probe", embed)
-    node = dict(NODE, probe_model="embeddings")
+    monkeypatch.setattr(ha, name, probe)
+    node = dict(NODE, probe_model=mode)
     assert not ha.probe_node(node)["probe_verified"]
     assert not calls
     row = ha.probe_node(dict(node, lease_active=False))

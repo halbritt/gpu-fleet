@@ -446,11 +446,12 @@ def test_014_reapplies_idempotently(db):
     assert conn.execute("SELECT gpu_fleet_heartbeat_ttl()").fetchone()[0].total_seconds() == 45
 
 
-def test_embedding_slot_requires_an_exact_model(db):
+@pytest.mark.parametrize("probe", ["embeddings", "rerank"])
+def test_retrieval_slot_requires_an_exact_model(db, probe):
     conn = db()
     _seed_routable(conn)
     conn.execute(
         "INSERT INTO fleet_nodes (node, endpoint_url, slot_id, served_model, probe_model)"
-        " VALUES (%s, %s, %s, 'm', 'embeddings')", (NODE, URL, SLOT_ID))
+        " VALUES (%s, %s, %s, 'm', %s)", (NODE, URL, SLOT_ID, probe))
     assert pick_slot.pick(conn) == []
     assert pick_slot.pick(conn, model="m")[0]["endpoint_url"] == URL
