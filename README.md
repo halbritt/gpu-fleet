@@ -31,6 +31,23 @@ single point of failure.
   the returned model, document order and finite relevance scores. The puller
   skips scoring during a consumer lease. Deploy the updated picker and restart
   the puller before applying migration 021 for peecee slot 3.
+- **Embedding and reranker slots are shared** (owner decision, 2026-12-17).
+  They are long-running services that stay loaded, and their servers queue
+  short requests. A standing consumer calls the endpoint directly, without a
+  lease, and other work must expect that traffic. A lease on one of these slots
+  does not exclude direct callers. It only keeps two leased bulk jobs apart and
+  stops the idle probe. Do not stop or unload these services to make room for
+  other work. The rule that forbids an unleased endpoint call still applies to
+  every other slot.
+
+  | Shared slot | Endpoint | Direct consumers |
+  |---|---|---|
+  | `Qwen3-Embedding-0.6B`, peecee slot 2 | `http://192.168.1.118:18086/v1` | Missive: search queries and new-message embedding |
+  | `Qwen3-Reranker-0.6B`, peecee slot 3 | `http://192.168.1.118:18087/v1` | Missive: every default search (primary) |
+  | `Qwen3-Reranker-0.6B`, proximal slot 1 | `http://192.168.1.92:18087/v1` | Missive: failover when peecee does not answer |
+
+  This table lists the direct consumers known on that date. Add a consumer
+  here when it starts to call a shared slot directly.
 - **Addressing is by capability** (`served_model`, `vram_free_mib`,
   `latency_class`, `nvlink_domain`), never by host identity. NVLink pairs share
   an `nvlink_domain` tag and act as one larger tensor-parallel slot.

@@ -27,6 +27,12 @@ _Avoid_: Reservation hint, occupancy observation
 Measured GPU use that has no fleet lease identity.
 _Avoid_: Shadow lease
 
+**Shared slot**:
+A slot for a long-running embedding or reranking service that several
+consumers use at once. Standing consumers call its endpoint directly without
+a lease.
+_Avoid_: Exclusive slot, unleased fallback
+
 **Physical resource**:
 The GPU capacity shared by one or more logical slots.
 _Avoid_: Slot
