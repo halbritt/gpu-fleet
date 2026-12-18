@@ -42,9 +42,10 @@ single point of failure.
 
   | Shared slot | Endpoint | Direct consumers |
   |---|---|---|
-  | `Qwen3-Embedding-0.6B`, peecee slot 2 | `http://192.168.1.118:18086/v1` | Missive: search queries and new-message embedding |
-  | `Qwen3-Reranker-0.6B`, peecee slot 3 | `http://192.168.1.118:18087/v1` | Missive: every default search (primary) |
-  | `Qwen3-Reranker-0.6B`, proximal slot 1 | `http://192.168.1.92:18087/v1` | Missive: failover when peecee does not answer |
+  | `Qwen3-Embedding-0.6B`, peecee slot 2 | `http://192.168.1.118:18086/v1` | Missive search and ingest, AI Newsroom feedback and clustering |
+  | `Qwen3-Embedding-0.6B`, proximal slot 2 | `http://192.168.1.92:18086/v1` | Interactive replica (migration 023), no standing clients yet |
+  | `Qwen3-Reranker-0.6B`, peecee slot 3 | `http://192.168.1.118:18087/v1` | Missive and AI Newsroom (primary) |
+  | `Qwen3-Reranker-0.6B`, proximal slot 1 | `http://192.168.1.92:18087/v1` | Missive and AI Newsroom failover |
 
   This table lists the direct consumers known on that date. Add a consumer
   here when it starts to call a shared slot directly.
