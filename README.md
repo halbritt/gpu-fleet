@@ -43,7 +43,7 @@ single point of failure.
   | Shared slot | Endpoint | Direct consumers |
   |---|---|---|
   | `Qwen3-Embedding-0.6B`, peecee slot 2 | `http://192.168.1.118:18086/v1` | Missive search and ingest, AI Newsroom feedback and clustering, Cairn (backup) |
-  | `Qwen3-Embedding-0.6B`, proximal slot 2 | `http://192.168.1.92:18086/v1` | Interactive replica (migration 023), Cairn (primary) |
+  | `Qwen3-Embedding-0.6B`, proximal slot 2 | `http://192.168.1.92:18086/v1` | Interactive replica (migration 023), Cairn (primary), Missive query failover |
   | `Qwen3-Reranker-0.6B`, peecee slot 3 | `http://192.168.1.118:18087/v1` | Missive and AI Newsroom (primary), Cairn (shared) |
   | `Qwen3-Reranker-0.6B`, proximal slot 1 | `http://192.168.1.92:18087/v1` | Missive and AI Newsroom failover, Cairn (shared, first on ties) |
 
